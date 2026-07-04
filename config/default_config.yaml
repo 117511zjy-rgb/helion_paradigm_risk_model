@@ -1,0 +1,379 @@
+# Default subjective priors for a Helion-style fusion pathway research model.
+# These are placeholders for structured reasoning, not empirical facts.
+
+model:
+  random_seed: 42
+  n_samples: 20000
+  output_dir: "."
+  probability_threshold: 0.10
+  target_milestone: replicable_commercial_power_2035
+  sensitivity_deterioration: 0.15
+  melting_max_deterioration: 0.90
+  melting_steps: 91
+  hub_melting_stress: 0.25
+  default_concentration: 28
+
+variables:
+  frc_stability_repeatability:
+    mean: 0.46
+    concentration: 30
+    label: FRC stability and repeatability
+    note: Subjective confidence that pulsed FRC formation, translation, compression, and shot-to-shot repeatability can support credible scaling.
+  plasma_temperature_compression:
+    mean: 0.40
+    concentration: 28
+    label: Plasma temperature / compression adequacy
+    note: Subjective confidence that temperature, density, confinement, and compression line up for the intended advanced-fuel pathway.
+  dhe3_reaction_rate_adequacy:
+    mean: 0.34
+    concentration: 24
+    label: D-He3 reaction-rate adequacy
+    note: Subjective confidence that useful D-He3 burn contribution can be reached in the relevant pulsed regime.
+  dd_side_reaction_management:
+    mean: 0.43
+    concentration: 26
+    label: D-D side reaction management
+    note: Subjective confidence that D-D products are manageable rather than undermining the advanced-fuel narrative.
+  he3_fuel_cycle_viability:
+    mean: 0.32
+    concentration: 22
+    label: Helium-3 fuel-cycle viability
+    note: Subjective confidence in sourcing, breeding, recovering, or otherwise managing He3 at a commercially coherent scale.
+  tritium_inventory_regulatory_manageability:
+    mean: 0.46
+    concentration: 26
+    label: Tritium inventory and regulatory manageability
+    note: Subjective confidence that tritium from D-D side reactions remains operationally and regulatorily manageable.
+  neutron_burden_manageability:
+    mean: 0.41
+    concentration: 26
+    label: Neutron burden from D-D and secondary D-T reactions
+    note: Subjective confidence that activation, shielding, maintenance, and public claims remain compatible with the pathway.
+  direct_energy_recovery_efficiency:
+    mean: 0.43
+    concentration: 28
+    label: Direct energy recovery efficiency
+    note: Subjective confidence that pulsed direct recovery is efficient, reliable, and still relevant when full fuel-cycle effects are counted.
+  electrical_diagnostics_credibility:
+    mean: 0.50
+    concentration: 30
+    label: Electrical diagnostics credibility
+    note: Subjective confidence that electricity measurements and net accounting are credible to outside technical reviewers.
+  pulse_repetition_component_fatigue:
+    mean: 0.34
+    concentration: 24
+    label: Pulse repetition rate and component fatigue
+    note: Subjective confidence that repetition rate, switching, coils, thermal cycling, and maintenance can be engineered.
+  materials_activation_burden:
+    mean: 0.38
+    concentration: 26
+    label: Materials / first-wall / activation burden
+    note: Subjective confidence that exposed materials and activation burdens remain commercially tolerable.
+  net_electricity_accounting:
+    mean: 0.37
+    concentration: 26
+    label: System-level net electricity accounting
+    note: Subjective confidence that all recirculating power, auxiliaries, duty cycle, and recovery terms still produce useful net electricity.
+  cost_maintainability:
+    mean: 0.32
+    concentration: 24
+    label: Cost and maintainability
+    note: Subjective confidence that the machine can become maintainable and cost-competitive beyond a single showcase plant.
+  regulatory_pathway:
+    mean: 0.46
+    concentration: 30
+    label: Regulatory pathway
+    note: Subjective confidence that licensing, safety case, fuel handling, and siting can support commercial deployment.
+  capital_partner_support:
+    mean: 0.70
+    concentration: 32
+    label: Capital and partner support
+    note: Subjective confidence that funding, partners, and offtake support remain strong enough through hard engineering phases.
+  ai_data_center_demand_pull:
+    mean: 0.76
+    concentration: 34
+    label: AI/data-center demand pull
+    note: Subjective confidence that AI and data-center electricity demand remains a strong pull narrative for fusion.
+  public_credibility_validation:
+    mean: 0.50
+    concentration: 28
+    label: Public credibility and third-party validation
+    note: Subjective confidence that outside validation, publication, and stakeholder trust improve rather than deteriorate.
+
+clusters:
+  dhe3_hub:
+    label: D-He3 hub
+    variables:
+      - dhe3_reaction_rate_adequacy
+      - he3_fuel_cycle_viability
+      - dd_side_reaction_management
+      - tritium_inventory_regulatory_manageability
+      - neutron_burden_manageability
+      - direct_energy_recovery_efficiency
+    weights:
+      dhe3_reaction_rate_adequacy: 1.35
+      he3_fuel_cycle_viability: 1.20
+      dd_side_reaction_management: 0.85
+      tritium_inventory_regulatory_manageability: 0.85
+      neutron_burden_manageability: 0.95
+      direct_energy_recovery_efficiency: 0.95
+  engineering_chain:
+    label: Pulsed FRC engineering chain
+    variables:
+      - frc_stability_repeatability
+      - plasma_temperature_compression
+      - pulse_repetition_component_fatigue
+      - materials_activation_burden
+      - electrical_diagnostics_credibility
+    weights:
+      frc_stability_repeatability: 1.20
+      plasma_temperature_compression: 1.15
+      pulse_repetition_component_fatigue: 1.20
+      materials_activation_burden: 0.95
+      electrical_diagnostics_credibility: 0.85
+  commercialization_chain:
+    label: Commercialization chain
+    variables:
+      - net_electricity_accounting
+      - cost_maintainability
+      - regulatory_pathway
+      - capital_partner_support
+      - public_credibility_validation
+    weights:
+      net_electricity_accounting: 1.25
+      cost_maintainability: 1.25
+      regulatory_pathway: 0.95
+      capital_partner_support: 0.75
+      public_credibility_validation: 0.75
+  ai_infrastructure_relevance:
+    label: AI infrastructure relevance
+    variables:
+      - ai_data_center_demand_pull
+      - net_electricity_accounting
+      - cost_maintainability
+      - capital_partner_support
+      - regulatory_pathway
+    weights:
+      ai_data_center_demand_pull: 1.30
+      net_electricity_accounting: 1.15
+      cost_maintainability: 1.10
+      capital_partner_support: 0.80
+      regulatory_pathway: 0.65
+
+milestones:
+  credible_fusion_electricity_2030:
+    label: Credible fusion-to-electricity demonstration by 2030
+    intercept: -0.25
+    score_weight: 0.55
+    bottleneck_weight: 0.20
+    hub_weight: 0.22
+    bottleneck_threshold: 0.30
+    severe_bottleneck_penalty: 0.75
+    bottleneck_penalty_power: 2.0
+    weights:
+      frc_stability_repeatability: 1.30
+      plasma_temperature_compression: 1.40
+      dhe3_reaction_rate_adequacy: 1.20
+      dd_side_reaction_management: 0.60
+      direct_energy_recovery_efficiency: 1.20
+      electrical_diagnostics_credibility: 1.10
+      net_electricity_accounting: 0.80
+      capital_partner_support: 0.40
+      public_credibility_validation: 0.50
+    dependency_weights: {}
+  stable_50mw_delivery_2028_2030:
+    label: Stable 50 MW-class delivery or equivalent commercial demonstration by 2028-2030
+    intercept: -0.80
+    score_weight: 0.55
+    bottleneck_weight: 0.24
+    hub_weight: 0.28
+    bottleneck_threshold: 0.35
+    severe_bottleneck_penalty: 1.10
+    bottleneck_penalty_power: 2.2
+    weights:
+      frc_stability_repeatability: 1.20
+      plasma_temperature_compression: 1.10
+      dhe3_reaction_rate_adequacy: 0.90
+      dd_side_reaction_management: 0.80
+      he3_fuel_cycle_viability: 0.70
+      tritium_inventory_regulatory_manageability: 0.70
+      direct_energy_recovery_efficiency: 1.00
+      pulse_repetition_component_fatigue: 1.30
+      materials_activation_burden: 1.10
+      net_electricity_accounting: 1.20
+      cost_maintainability: 0.70
+      regulatory_pathway: 0.50
+      capital_partner_support: 0.70
+    dependency_weights:
+      credible_fusion_electricity_2030: 0.25
+  replicable_commercial_power_2035:
+    label: Replicable commercial fusion power by 2035
+    intercept: -0.35
+    score_weight: 0.48
+    bottleneck_weight: 0.22
+    hub_weight: 0.35
+    bottleneck_threshold: 0.34
+    severe_bottleneck_penalty: 1.00
+    bottleneck_penalty_power: 2.0
+    weights:
+      frc_stability_repeatability: 0.95
+      plasma_temperature_compression: 0.95
+      dhe3_reaction_rate_adequacy: 1.05
+      dd_side_reaction_management: 0.95
+      he3_fuel_cycle_viability: 1.05
+      tritium_inventory_regulatory_manageability: 0.80
+      neutron_burden_manageability: 0.90
+      direct_energy_recovery_efficiency: 1.05
+      electrical_diagnostics_credibility: 0.65
+      pulse_repetition_component_fatigue: 1.10
+      materials_activation_burden: 0.95
+      net_electricity_accounting: 1.20
+      cost_maintainability: 1.10
+      regulatory_pathway: 0.75
+      capital_partner_support: 0.65
+      public_credibility_validation: 0.65
+    dependency_weights:
+      credible_fusion_electricity_2030: 0.12
+      stable_50mw_delivery_2028_2030: 0.25
+  ai_energy_constraints_reduction_2035:
+    label: Meaningful reduction of AI/data-center energy constraints by 2035
+    intercept: -0.75
+    score_weight: 0.45
+    bottleneck_weight: 0.20
+    hub_weight: 0.20
+    bottleneck_threshold: 0.35
+    severe_bottleneck_penalty: 0.80
+    bottleneck_penalty_power: 2.0
+    weights:
+      direct_energy_recovery_efficiency: 0.80
+      pulse_repetition_component_fatigue: 0.80
+      materials_activation_burden: 0.60
+      net_electricity_accounting: 1.10
+      cost_maintainability: 1.20
+      regulatory_pathway: 0.70
+      capital_partner_support: 0.80
+      ai_data_center_demand_pull: 1.60
+      public_credibility_validation: 0.70
+      he3_fuel_cycle_viability: 0.60
+    dependency_weights:
+      stable_50mw_delivery_2028_2030: 0.15
+      replicable_commercial_power_2035: 0.50
+  ai_user_cost_or_usage_improvement_2035:
+    label: Visible downstream cost or usage-limit improvement for AI users by 2035
+    intercept: -1.05
+    score_weight: 0.42
+    bottleneck_weight: 0.18
+    hub_weight: 0.12
+    bottleneck_threshold: 0.35
+    severe_bottleneck_penalty: 0.70
+    bottleneck_penalty_power: 2.0
+    weights:
+      direct_energy_recovery_efficiency: 0.60
+      net_electricity_accounting: 1.20
+      cost_maintainability: 1.60
+      regulatory_pathway: 0.50
+      capital_partner_support: 0.60
+      ai_data_center_demand_pull: 1.20
+      public_credibility_validation: 0.60
+    dependency_weights:
+      replicable_commercial_power_2035: 0.25
+      ai_energy_constraints_reduction_2035: 0.65
+
+scenarios:
+  base_case:
+    label: Base case
+    cluster_multipliers: {}
+    variable_multipliers: {}
+  bear_case:
+    label: Bear case
+    cluster_multipliers:
+      engineering_chain: 0.88
+      commercialization_chain: 0.84
+      dhe3_hub: 0.88
+    variable_multipliers:
+      capital_partner_support: 0.86
+      public_credibility_validation: 0.85
+  bull_case:
+    label: Bull case
+    cluster_multipliers:
+      engineering_chain: 1.14
+      commercialization_chain: 1.12
+      dhe3_hub: 1.12
+    variable_multipliers:
+      capital_partner_support: 1.08
+      public_credibility_validation: 1.12
+  dhe3_stress_case:
+    label: D-He3 stress case
+    cluster_multipliers:
+      dhe3_hub: 0.68
+    variable_multipliers:
+      public_credibility_validation: 0.90
+  direct_energy_recovery_stress_case:
+    label: Direct-energy-recovery stress case
+    cluster_multipliers: {}
+    variable_multipliers:
+      direct_energy_recovery_efficiency: 0.60
+      net_electricity_accounting: 0.76
+      electrical_diagnostics_credibility: 0.86
+  ai_demand_pull_bull_case:
+    label: AI-demand-pull bull case
+    cluster_multipliers:
+      ai_infrastructure_relevance: 1.10
+    variable_multipliers:
+      ai_data_center_demand_pull: 1.14
+      capital_partner_support: 1.08
+      public_credibility_validation: 1.05
+  regulatory_friction_case:
+    label: Regulatory friction case
+    cluster_multipliers: {}
+    variable_multipliers:
+      regulatory_pathway: 0.60
+      tritium_inventory_regulatory_manageability: 0.72
+      neutron_burden_manageability: 0.82
+      public_credibility_validation: 0.88
+
+pif:
+  success_probability_milestone: replicable_commercial_power_2035
+  visible_failure_multiplier: 0.70
+  visibility_variables:
+    capital_partner_support: 0.45
+    public_credibility_validation: 0.35
+    ai_data_center_demand_pull: 0.20
+  success_components:
+    technical_novelty:
+      score: 0.92
+      weight: 1.20
+    constraint_inversion:
+      score: 0.90
+      weight: 1.15
+    infrastructure_relevance:
+      score: 0.78
+      weight: 1.00
+    replicability:
+      score: 0.64
+      weight: 0.95
+    spillover_value:
+      score: 0.76
+      weight: 0.80
+    governance_impact:
+      score: 0.68
+      weight: 0.70
+    narrative_leverage:
+      score: 0.86
+      weight: 0.90
+  failure_components:
+    advanced_fuel_credibility_damage:
+      score: 0.76
+      weight: 1.00
+    fusion_bubble_backlash:
+      score: 0.66
+      weight: 0.85
+    regulatory_chilling_effect:
+      score: 0.44
+      weight: 0.55
+    investor_timeline_reset:
+      score: 0.70
+      weight: 0.85
+    useful_spillover_despite_failure:
+      score: 0.36
+      weight: 0.35
